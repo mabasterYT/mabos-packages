@@ -17,7 +17,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, millennium, ... }:
+  outputs = { self, nixpkgs, millennium, ... }@inputs:
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs {
@@ -28,7 +28,15 @@
         strata = pkgs.callPackage ./pkgs/strata { };
         helium = pkgs.callPackage ./pkgs/helium { };
         freshgram = pkgs.callPackage ./pkgs/freshgram { };
-        millennium = millennium.packages.${system}.millennium;
+        # Built with this flake's nixpkgs (NixOS 26.05, as MabOS), not Millennium's own unstable one:
+        # Steam's client runs in its own container (Steam Runtime 3), which gets the system's
+        # libstdc++; built with unstable's newer GCC, Millennium wanted a newer one and never loaded
+        # (GLIBCXX_3.4.36 not found). bun comes from Millennium's pin, which its node modules'
+        # hash depends on.
+        millennium = pkgs.callPackage "${millennium}/millennium.nix" {
+          millennium-src = inputs.millennium-src;
+          inherit (millennium.inputs.nixpkgs-bun.legacyPackages.${system}) bun;
+        };
       };
     in
     {
@@ -41,6 +49,13 @@
       overlays.default = final: prev: packages // {
         millennium-steam = final.callPackage "${millennium}/steam.nix" {
           inherit (packages) millennium;
+          # In Steam's container Millennium's loader looks for its library under /run/host + the
+          # path it is given; /run/host/nix isn't there, so it is given through the FHS
+          # environment's /usr, which the container has at /run/host/usr (a link into /nix/store,
+          # which it sees). The profile runs after the package's own variables, so it wins.
+          extraProfile = ''
+            export MILLENNIUM_RUNTIME_PATH_X64=/usr/lib64/libmillennium_x64.so
+          '';
         };
       };
     };

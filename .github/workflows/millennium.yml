@@ -1,0 +1,66 @@
+# Keeps Millennium current: Steam updates itself outside Nix, and an old Millennium can stop loading
+# in a newer Steam, so Steam would start without it (and MabOS's theme). Daily, and by hand, this
+# moves the flake to Millennium's latest stable release when it is newer than the pinned one, builds
+# it to be sure it still builds here, commits, and starts the cache build.
+name: Update Millennium
+
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: millennium
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find the latest release
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api repos/SteamClientHomebrew/Millennium/releases/latest --jq .tag_name)
+          pinned=$(grep -oE 'Millennium/v[0-9][^?"]*' flake.nix | head -1 | cut -d/ -f2)
+          echo "latest=$latest pinned=$pinned"
+          if [ -n "$latest" ] && [ "$latest" != "$pinned" ]; then
+            echo "tag=$latest" >> "$GITHUB_OUTPUT"
+            echo "pinned=$pinned" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: cachix/install-nix-action@v31
+        if: steps.latest.outputs.tag
+        with:
+          extra_nix_config: |
+            extra-substituters = https://github.com/mabasterYT/mabos-packages/releases/download/cache
+            extra-trusted-public-keys = mabos-cache-1:8tNp94HPkSJP6/lZpxfUms/743SFz1TsBPqET0sLuG0=
+
+      - name: Move the pin and build it
+        if: steps.latest.outputs.tag
+        env:
+          TAG: ${{ steps.latest.outputs.tag }}
+          PINNED: ${{ steps.latest.outputs.pinned }}
+        run: |
+          sed -i "s|Millennium/$PINNED|Millennium/$TAG|g" flake.nix
+          nix flake update millennium millennium-src
+          nix build .#millennium --no-link -L
+
+      - name: Commit and start the cache build
+        if: steps.latest.outputs.tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.latest.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update Millennium to $TAG"
+          git push
+          # A push by this workflow's token starts no other workflow: start the build by hand
+          gh workflow run build.yml --ref main

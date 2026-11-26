@@ -9,7 +9,7 @@ repository are in [mabos-packages-arch](https://github.com/mabasterYT/mabos-pack
 | `strata` | [Strata](https://github.com/lgse/strata), MabOS's file manager: the upstream release made to run on NixOS, with its file chooser portal |
 | `helium` | [Helium](https://github.com/imputnet/helium-linux), a Chromium-based browser: the upstream AppImage |
 | `freshgram` | [freshGram](https://github.com/Snowy-Fluffy/freshGram), a Telegram fork: the upstream build in an FHS environment (patching the binary breaks it) |
-| `millennium` | [Millennium](https://github.com/SteamClientHomebrew/Millennium), Steam's modding framework, from its own Nix files with the tag's source |
+| `millennium` | [Millennium](https://github.com/SteamClientHomebrew/Millennium), Steam's modding framework, from its own Nix files with the tag's source, built with this flake's NixOS 26.05 (Steam's container gets the system's libstdc++, too old for Millennium's own unstable build) |
 
 MabOS takes them through `overlays.default` (which also gives `millennium-steam`, the system's
 Steam with Millennium) and doesn't override this flake's inputs, so its machines get exactly what the
@@ -29,6 +29,17 @@ extra-trusted-public-keys = mabos-cache-1:8tNp94HPkSJP6/lZpxfUms/743SFz1TsBPqET0
 builds the flake's `cache` output and uploads, signed, only the paths neither cache.nixos.org nor
 the release has. It holds packages only, never a machine's system or settings. The secret key is the
 repository secret `MABOS_CACHE_KEY`.
+
+## Millennium updates
+
+Steam updates itself outside Nix, and an older Millennium can stop loading in a newer Steam, which
+then starts without it. `.github/workflows/millennium.yml` checks Millennium's latest stable release
+daily (and by hand); when it is newer than the pin it moves both Millennium inputs to it, builds it,
+commits and starts the cache build. MabOS's machines get it when MabOS's `mabos-packages` input moves.
+
+`millennium-steam` gives Millennium's library to Steam's container by the FHS environment's `/usr`
+(`MILLENNIUM_RUNTIME_PATH_X64=/usr/lib64/libmillennium_x64.so`): its loader prefixes `/run/host`,
+and the container has `/run/host/usr` but not `/run/host/nix`.
 
 ## The program index
 

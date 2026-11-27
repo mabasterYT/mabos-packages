@@ -4,6 +4,8 @@
   # Each package is pinned here; MabOS takes them as they are (it doesn't override these inputs),
   # so its machines get exactly what the cache holds
   inputs = {
+    # MabOS's base too: its system takes this nixpkgs (inputs.nixpkgs.follows), so everything built
+    # here, GTK in place of the system's above all, matches the system exactly
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     # Millennium, Steam's modding framework: its own Nix package. Its Nix files build an older
     # commit than the tag, so the tag's own source is a separate input
@@ -28,6 +30,7 @@
         strata = pkgs.callPackage ./pkgs/strata { };
         helium = pkgs.callPackage ./pkgs/helium { };
         freshgram = pkgs.callPackage ./pkgs/freshgram { };
+        inherit (pkgs.callPackage ./pkgs/gtk { }) gtk3-mabos gtk4-mabos;
         # Built with this flake's nixpkgs (NixOS 26.05, as MabOS), not Millennium's own unstable one:
         # Steam's client runs in its own container (Steam Runtime 3), which gets the system's
         # libstdc++; built with unstable's newer GCC, Millennium wanted a newer one and never loaded

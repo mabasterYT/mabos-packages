@@ -10,6 +10,12 @@ repository are in [mabos-packages-arch](https://github.com/mabasterYT/mabos-pack
 | `helium` | [Helium](https://github.com/imputnet/helium-linux), a Chromium-based browser: the upstream AppImage |
 | `freshgram` | [freshGram](https://github.com/Snowy-Fluffy/freshGram), a Telegram fork: the upstream build in an FHS environment (patching the binary breaks it) |
 | `millennium` | [Millennium](https://github.com/SteamClientHomebrew/Millennium), Steam's modding framework, from its own Nix files with the tag's source, built with this flake's NixOS 26.05 (Steam's container gets the system's libstdc++, too old for Millennium's own unstable build) |
+| `gtk3-mabos`, `gtk4-mabos` | nixpkgs' GTK 3 and 4 with MabOS's live reload of the user's `gtk.css` (open windows follow a theme switch; the patches come from the Arch packages [mabos-gtk3](https://github.com/mabasterYT/mabos-gtk3) and [mabos-gtk4](https://github.com/mabasterYT/mabos-gtk4)). Same name as nixpkgs' own, so MabOS puts them in place of the system's GTK in built programs (`system.replaceDependencies`); `original` names the GTK each is made from |
+
+This flake's `nixpkgs` (NixOS 26.05) is MabOS's base as well: MabOS's `nixpkgs` follows it, so
+what is built here matches the system exactly (Millennium's libstdc++, the GTK it replaces). Moving
+MabOS to a newer 26.05 is `nix flake update nixpkgs` here, then `nix flake update mabos-packages`
+in MabOS once the cache has it.
 
 MabOS takes them through `overlays.default` (which also gives `millennium-steam`, the system's
 Steam with Millennium) and doesn't override this flake's inputs, so its machines get exactly what the

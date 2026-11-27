@@ -1,8 +1,7 @@
 # mabos-packages
 
 MabOS's own Nix packages: programs MabOS on NixOS needs that nixpkgs lacks or has in another
-version, and the binary cache they are built into. (The Arch packages of MabOS's `[mabos]` pacman
-repository are in [mabos-packages-arch](https://github.com/mabasterYT/mabos-packages-arch).)
+version, and the binary cache they are built into.
 
 | Package | What |
 |---|---|

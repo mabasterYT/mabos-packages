@@ -30,7 +30,7 @@
         strata = pkgs.callPackage ./pkgs/strata { };
         helium = pkgs.callPackage ./pkgs/helium { };
         freshgram = pkgs.callPackage ./pkgs/freshgram { };
-        inherit (pkgs.callPackage ./pkgs/gtk { }) gtk3-mabos gtk4-mabos;
+        inherit (pkgs.callPackage ./pkgs/gtk { }) gtk4-mabos;
         # Built with this flake's nixpkgs (NixOS 26.05, as MabOS), not Millennium's own unstable one:
         # Steam's client runs in its own container (Steam Runtime 3), which gets the system's
         # libstdc++; built with unstable's newer GCC, Millennium wanted a newer one and never loaded

@@ -1,15 +1,15 @@
 # Strata, MabOS's file manager: the upstream release build (Arch's strata-bin), made to run on
-# NixOS. 1.1.1 is the version MabOS's style was checked against (see Strata in docs/programs.md).
+# NixOS. 1.2.2 is the version MabOS's style was checked against (see Strata in docs/programs.md).
 { lib, stdenv, fetchurl, autoPatchelfHook, wrapGAppsHook4, gtk4, pango, gdk-pixbuf, cairo
 , graphene, glib, poppler, fontconfig, gtksourceview5, gst_all_1, ffmpeg, ffmpegthumbnailer
 , bubblewrap, desktop-file-utils, xdg-utils }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "strata";
-  version = "1.1.1";
+  version = "1.2.2";
 
   src = fetchurl {
     url = "https://github.com/lgse/strata/releases/download/v${finalAttrs.version}/strata-${finalAttrs.version}-x86_64-unknown-linux-gnu.tar.gz";
-    hash = "sha256-4FUuB3L83tE6gohHR7KPCzIiCjKTHNpuVfg1dbvlBzQ=";
+    hash = "sha256-OpVZKS/FzR4AOMV+7mUmke37o1Cb2sXqVUJNkbv5rfQ=";
   };
 
   nativeBuildInputs = [ autoPatchelfHook wrapGAppsHook4 ];

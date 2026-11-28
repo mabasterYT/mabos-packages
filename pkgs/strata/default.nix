@@ -2,7 +2,8 @@
 # NixOS. 1.2.2 is the version MabOS's style was checked against (see Strata in docs/programs.md).
 { lib, stdenv, fetchurl, autoPatchelfHook, wrapGAppsHook4, gtk4, pango, gdk-pixbuf, cairo
 , graphene, glib, poppler, fontconfig, gtksourceview5, gst_all_1, ffmpeg, ffmpegthumbnailer
-, bubblewrap, desktop-file-utils, xdg-utils }:
+, bubblewrap, desktop-file-utils, xdg-utils, imagemagick, libraw, squashfsTools, util-linux
+, coreutils, librsvg }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "strata";
   version = "1.2.2";
@@ -38,9 +39,23 @@ stdenv.mkDerivation (finalAttrs: {
     runHook postInstall
   '';
 
-  # Previews, thumbnails, sandboxed archive tools and opening files
-  preFixup = ''
-    gappsWrapperArgs+=(--prefix PATH : ${lib.makeBinPath [ ffmpeg ffmpegthumbnailer bubblewrap desktop-file-utils xdg-utils ]})
+  # Previews, thumbnails, sandboxed archive tools and opening files. Strata runs bwrap and the tools
+  # outside its sandbox only from trusted system folders, never from PATH (a source build may embed
+  # other folders, STRATA_TRUSTED_COMMAND_PATH; a release binary can't): MabOS's system has bwrap,
+  # ffmpeg and ffmpegthumbnailer (nix/system/apps/strata.nix). Its preview sandbox takes launch-time
+  # settings, as upstream's own package.nix embeds them: /nix/store instead of /usr as the root it
+  # binds (the worker is this very binary, whose loader and libraries are in the store), the
+  # decoders it may run, prlimit and the pixbuf loaders.
+  preFixup = let
+    sandboxTools = [ ffmpeg ffmpegthumbnailer imagemagick libraw squashfsTools util-linux coreutils fontconfig ];
+  in ''
+    gappsWrapperArgs+=(
+      --prefix PATH : ${lib.makeBinPath [ ffmpeg ffmpegthumbnailer bubblewrap desktop-file-utils xdg-utils ]}
+      --set STRATA_SANDBOX_ROOT /nix/store
+      --set STRATA_SANDBOX_PATH ${lib.makeBinPath sandboxTools}
+      --set STRATA_SANDBOX_PRLIMIT ${lib.getBin util-linux}/bin/prlimit
+      --set STRATA_SANDBOX_GDK_PIXBUF_MODULE_FILE ${librsvg}/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache
+    )
   '';
 
   meta = {

@@ -33,6 +33,9 @@ buildFHSEnv {
     xorg.xcbutilrenderutil libva gtk3 vulkan-loader
     xkeyboard-config # /usr/share/X11/xkb: Qt's keyboard on Wayland
     desktop-file-utils # it registers its link handler
+    # Mini apps and the built-in browser: it opens WebKitGTK at runtime (as nixpkgs' Telegram, with
+    # TLS for its pages and the location some bots ask for)
+    webkitgtk_4_1 glib-networking geoclue2
   ];
 
   # The system's graphics drivers (NixOS keeps them in /run/opengl-driver): without them it gets no
@@ -41,6 +44,7 @@ buildFHSEnv {
     export __EGL_VENDOR_LIBRARY_DIRS=/run/opengl-driver/share/glvnd/egl_vendor.d
     export LIBGL_DRIVERS_PATH=/run/opengl-driver/lib/dri
     export LD_LIBRARY_PATH=/run/opengl-driver/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+    export GIO_EXTRA_MODULES=/usr/lib/gio/modules''${GIO_EXTRA_MODULES:+:$GIO_EXTRA_MODULES}
   '';
 
   extraInstallCommands = ''

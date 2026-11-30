@@ -8,6 +8,7 @@ version, and the binary cache they are built into.
 | `strata` | [Strata](https://github.com/lgse/strata), MabOS's file manager: the upstream release made to run on NixOS, with its file chooser portal |
 | `helium` | [Helium](https://github.com/imputnet/helium-linux), a Chromium-based browser: the upstream AppImage |
 | `freshgram` | [freshGram](https://github.com/Snowy-Fluffy/freshGram), a Telegram fork: the upstream build in an FHS environment (patching the binary breaks it) |
+| `spotifast` | [Spotifast](https://github.com/crmne/spotifast), a light Spotify client (Rust, egui), from its own flake built with this nixpkgs (its window needs the system's glibc) |
 | `millennium` | [Millennium](https://github.com/SteamClientHomebrew/Millennium), Steam's modding framework, from its own Nix files with the tag's source, built with this flake's NixOS 26.05 (Steam's container gets the system's libstdc++, too old for Millennium's own unstable build) |
 | `gtk4-mabos` | nixpkgs' GTK 4 with MabOS's live reload of the user's `gtk.css` (open windows follow a theme switch; the patch comes from the Arch package [mabos-gtk4](https://github.com/mabasterYT/mabos-gtk4)). Same name as nixpkgs' own, so MabOS puts it in place of the system's GTK 4 in built programs (`system.replaceDependencies`); `original` names the GTK it is made from. GTK 3 needs no patch: MabOS switches its GTK theme instead |
 

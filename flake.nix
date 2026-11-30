@@ -36,9 +36,12 @@
         strata = pkgs.callPackage ./pkgs/strata { };
         helium = pkgs.callPackage ./pkgs/helium { };
         freshgram = pkgs.callPackage ./pkgs/freshgram { };
-        # Soloist may play through pipewire-pulse, which ignores the route Spotifast names for it,
-        # so its equalizer and visualizers got no sound: the route's sink as PULSE_SINK too (the
-        # core of upstream's open crmne/spotifast#1351)
+        # Soloist plays through pipewire-pulse when it has libpulse, which ignores the route
+        # Spotifast names for it, so its equalizer and visualizers got no sound: the route's sink as
+        # PULSE_SINK and its stream held at unity with PULSE_PROP (the core of upstream's open
+        # crmne/spotifast#1351), and the level Soloist reports for a stream it opens answered for
+        # 8 s instead of 2 (through pipewire-pulse it came about 4 s after resuming, and the volume
+        # jumped to 100%)
         spotifast = spotifast.packages.${system}.default.overrideAttrs (old: {
           patches = (old.patches or [ ]) ++ [ ./pkgs/spotifast/soloist-pulse-sink.patch ];
         });

@@ -17,9 +17,15 @@
       url = "github:SteamClientHomebrew/Millennium/v3.6.3";
       flake = false;
     };
+    # Spotifast, a light Spotify client: its own flake, built with this nixpkgs (its window draws
+    # through the system's graphics driver, which needs the system's glibc; MabOS's is this one)
+    spotifast = {
+      url = "github:crmne/spotifast/v0.17.3";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, millennium, ... }@inputs:
+  outputs = { self, nixpkgs, millennium, spotifast, ... }@inputs:
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs {
@@ -30,6 +36,7 @@
         strata = pkgs.callPackage ./pkgs/strata { };
         helium = pkgs.callPackage ./pkgs/helium { };
         freshgram = pkgs.callPackage ./pkgs/freshgram { };
+        spotifast = spotifast.packages.${system}.default;
         inherit (pkgs.callPackage ./pkgs/gtk { }) gtk4-mabos;
         # Built with this flake's nixpkgs (NixOS 26.05, as MabOS), not Millennium's own unstable one:
         # Steam's client runs in its own container (Steam Runtime 3), which gets the system's

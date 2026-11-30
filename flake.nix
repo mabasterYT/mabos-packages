@@ -36,15 +36,7 @@
         strata = pkgs.callPackage ./pkgs/strata { };
         helium = pkgs.callPackage ./pkgs/helium { };
         freshgram = pkgs.callPackage ./pkgs/freshgram { };
-        # Soloist plays through pipewire-pulse when it has libpulse, which ignores the route
-        # Spotifast names for it, so its equalizer and visualizers got no sound: the route's sink as
-        # PULSE_SINK and its stream held at unity with PULSE_PROP (the core of upstream's open
-        # crmne/spotifast#1351), and the level Soloist reports for a stream it opens answered for
-        # 8 s instead of 2 (through pipewire-pulse it came about 4 s after resuming, and the volume
-        # jumped to 100%)
-        spotifast = spotifast.packages.${system}.default.overrideAttrs (old: {
-          patches = (old.patches or [ ]) ++ [ ./pkgs/spotifast/soloist-pulse-sink.patch ];
-        });
+        spotifast = spotifast.packages.${system}.default;
         inherit (pkgs.callPackage ./pkgs/gtk { }) gtk4-mabos;
         # Built with this flake's nixpkgs (NixOS 26.05, as MabOS), not Millennium's own unstable one:
         # Steam's client runs in its own container (Steam Runtime 3), which gets the system's

@@ -1,0 +1,14 @@
+diff --git a/src/soloist/mod.rs b/src/soloist/mod.rs
+index 2b7637a..97e98a3 100644
+--- a/src/soloist/mod.rs
++++ b/src/soloist/mod.rs
+@@ -558,6 +558,9 @@ async fn process(player: Player<'_>, mut stopped: watch::Receiver<bool>) -> Resu
+         command.args(["--pipewire-device", &bridge.name]);
+         let props = std::env::var("PIPEWIRE_PROPS").unwrap_or_default();
+         command.env("PIPEWIRE_PROPS", audio::child_props(&props));
++        // Soloist may play through pipewire-pulse, which ignores the two above and would take
++        // its audio past the route (crmne/spotifast#1347): name the route's sink there too
++        command.env("PULSE_SINK", &bridge.name);
+     }
+     #[cfg(target_os = "linux")]
+     if server.hides_from_child() {

@@ -23,9 +23,16 @@
       url = "github:crmne/spotifast/v0.17.3";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # RecompLauncher, a launcher for recompiled PC ports of console games: its own flake at a release
+    # tag, built with this nixpkgs; its package runs the launcher in Steam's runtime environment,
+    # where the recomps it downloads (built for ordinary distributions) run unchanged
+    recomplauncher = {
+      url = "github:elripalda/RecompLauncher/v0.90.0-beta.70";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, millennium, spotifast, ... }@inputs:
+  outputs = { self, nixpkgs, millennium, spotifast, recomplauncher, ... }@inputs:
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs {
@@ -37,6 +44,7 @@
         helium = pkgs.callPackage ./pkgs/helium { };
         freshgram = pkgs.callPackage ./pkgs/freshgram { };
         spotifast = spotifast.packages.${system}.default;
+        recomplauncher = recomplauncher.packages.${system}.default;
         inherit (pkgs.callPackage ./pkgs/gtk { }) gtk4-mabos;
         # Built with this flake's nixpkgs (NixOS 26.05, as MabOS), not Millennium's own unstable one:
         # Steam's client runs in its own container (Steam Runtime 3), which gets the system's

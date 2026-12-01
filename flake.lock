@@ -87,33 +87,11 @@
         "type": "github"
       }
     },
-    "recomplauncher": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795866018,
-        "narHash": "sha256-00gbol9kNanx9rMCQovKewBrGnPm+RGM2iUDzFOGpHg=",
-        "owner": "elripalda",
-        "repo": "RecompLauncher",
-        "rev": "ba3954c28d32c4f38df3e95df1278e8ca20c3e03",
-        "type": "github"
-      },
-      "original": {
-        "owner": "elripalda",
-        "ref": "v0.90.0-beta.70",
-        "repo": "RecompLauncher",
-        "type": "github"
-      }
-    },
     "root": {
       "inputs": {
         "millennium": "millennium",
         "millennium-src": "millennium-src",
         "nixpkgs": "nixpkgs_2",
-        "recomplauncher": "recomplauncher",
         "spotifast": "spotifast"
       }
     },

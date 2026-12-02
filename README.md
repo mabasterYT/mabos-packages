@@ -10,7 +10,7 @@ version, and the binary cache they are built into.
 | `freshgram` | [freshGram](https://github.com/Snowy-Fluffy/freshGram), a Telegram fork: the upstream build in an FHS environment (patching the binary breaks it) |
 | `spotifast` | [Spotifast](https://github.com/crmne/spotifast), a light Spotify client (Rust, egui), from its own flake built with this nixpkgs (its window needs the system's glibc) |
 | `millennium` | [Millennium](https://github.com/SteamClientHomebrew/Millennium), Steam's modding framework, from its own Nix files with the tag's source, built with this flake's NixOS 26.05 (Steam's container gets the system's libstdc++, too old for Millennium's own unstable build) |
-| `gtk4-mabos` | nixpkgs' GTK 4 with MabOS's live reload of the user's `gtk.css` (open windows follow a theme switch; the patch comes from the Arch package [mabos-gtk4](https://github.com/mabasterYT/mabos-gtk4)). Same name as nixpkgs' own, so MabOS puts it in place of the system's GTK 4 in built programs (`system.replaceDependencies`); `original` names the GTK it is made from. GTK 3 needs no patch: MabOS switches its GTK theme instead |
+| `gtk4-mabos` | nixpkgs' GTK 4 with MabOS's live reload of the user's `gtk.css` (open windows follow a theme switch; the patch comes from the Arch package [mabos-gtk4](https://github.com/mabosdev/mabos-gtk4)). Same name as nixpkgs' own, so MabOS puts it in place of the system's GTK 4 in built programs (`system.replaceDependencies`); `original` names the GTK it is made from. GTK 3 needs no patch: MabOS switches its GTK theme instead |
 
 This flake's `nixpkgs` (NixOS 26.05) is MabOS's base as well: MabOS's `nixpkgs` follows it, so
 what is built here matches the system exactly (Millennium's libstdc++, the GTK 4 it replaces). Moving
@@ -27,7 +27,7 @@ The `cache` release holds a Nix binary cache as files (`nix-cache-info`, a `.nar
 and its `.nar.xz`), signed with MabOS's key. MabOS machines use it after cache.nixos.org:
 
 ```
-extra-substituters = https://github.com/mabasterYT/mabos-packages/releases/download/cache
+extra-substituters = https://github.com/mabosdev/mabos-packages/releases/download/cache
 extra-trusted-public-keys = mabos-cache-1:8tNp94HPkSJP6/lZpxfUms/743SFz1TsBPqET0sLuG0=
 ```
 

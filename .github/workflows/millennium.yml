@@ -39,7 +39,7 @@ jobs:
         if: steps.latest.outputs.tag
         with:
           extra_nix_config: |
-            extra-substituters = https://github.com/mabasterYT/mabos-packages/releases/download/cache
+            extra-substituters = https://github.com/mabosdev/mabos-packages/releases/download/cache
             extra-trusted-public-keys = mabos-cache-1:8tNp94HPkSJP6/lZpxfUms/743SFz1TsBPqET0sLuG0=
 
       - name: Move the pin and build it

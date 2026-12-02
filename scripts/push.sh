@@ -10,7 +10,7 @@
 # MABOS_CACHE_KEY: the secret key (~/.config/mabos-cache/secret.key; never in the repo).
 set -euo pipefail
 
-repo=mabasterYT/mabos-packages
+repo=mabosdev/mabos-packages
 tag=cache
 flake="$(realpath "$(dirname "$0")/..")"
 key="${MABOS_CACHE_KEY:-$HOME/.config/mabos-cache/secret.key}"
